@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1300">
+    <title>Advanced Periodic Table - ALPHA CLASSES</title>
+    <style>
+        :root {
+            --primary: #003366; --secondary: #d32f2f;
+            --alkali: #ff9999; --alkaline: #ffdead; --transition: #add8e6;
+            --post-transition: #d3d3d3; --metalloid: #98fb98; --nonmetal: #fffacd;
+            --noble: #e6e6fa; --lanthanide: #ffb6c1; --actinide: #ffdab9;
+        }
+
+        body { font-family: 'Segoe UI', 'Nirmala UI', sans-serif; margin: 0; background: #f0f2f5; min-width: 1300px; }
+        
+        header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 40px; background: white; border-bottom: 4px solid var(--primary);
+        }
+        .logo-box { display: flex; align-items: center; gap: 15px; }
+        .logo-box img { height: 60px; }
+        .logo-box h1 { margin: 0; font-size: 32px; color: var(--secondary); font-weight: 900; }
+
+        .join-btn {
+            background: var(--secondary); color: white; padding: 12px 24px;
+            text-decoration: none; border-radius: 5px; font-weight: bold; border: 2px solid #fff;
+        }
+
+        .main-title { text-align: center; margin-top: 15px; }
+        .main-title h2 { font-size: 34px; color: var(--primary); margin: 0; }
+        .main-title p { font-size: 18px; color: #555; margin: 5px 0; font-weight: bold; }
+
+        .page-container {
+            width: 1280px; margin: 10px auto; background: white; 
+            padding: 20px; box-shadow: 0 0 30px rgba(0,0,0,0.1);
+            border-radius: 12px; box-sizing: border-box;
+        }
+
+        .controls { text-align: center; margin-bottom: 15px; display: flex; justify-content: center; gap: 15px; align-items: center; }
+        .btn-print { background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-trick { background: #f39c12; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        select#lang-select { padding: 8px 15px; border-radius: 5px; border: 2px solid var(--primary); font-weight: bold; }
+
+        .periodic-table { display: grid; grid-template-columns: repeat(18, 1fr); gap: 4px; }
+
+        .element {
+            border: 1px solid #888; padding: 4px; text-align: center; cursor: pointer; transition: 0.15s;
+            display: flex; flex-direction: column; justify-content: center; min-height: 70px; border-radius: 4px;
+        }
+        .element:hover { transform: scale(1.3); z-index: 100; box-shadow: 0 0 20px rgba(0,0,0,0.4); border-color: #000; outline: 2px solid white; }
+        .element .num { font-size: 11px; font-weight: bold; text-align: left; }
+        .element .sym { font-size: 20px; font-weight: 900; }
+        .element .name { font-size: 10px; font-weight: bold; margin-top: 2px; }
+
+        /* Modals */
+        .modal {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: white; border: 6px solid var(--primary); border-radius: 15px;
+            padding: 25px; z-index: 2000; box-shadow: 0 0 100px rgba(0,0,0,0.5);
+        }
+        #modal { width: 650px; }
+        #trick-modal { width: 800px; max-height: 85vh; overflow-y: auto; }
+        
+        .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 15px; font-size: 13.5px; }
+        .modal-grid div { border-bottom: 1px solid #f0f0f0; padding: 5px 0; }
+        
+        .trick-section { background: #fffde7; padding: 15px; border-radius: 10px; border-left: 6px solid #fbc02d; margin-top: 15px; }
+        .trick-card { margin-bottom: 12px; border-bottom: 1px dashed #ccc; padding-bottom: 5px; }
+        .trick-card b { color: var(--secondary); font-size: 16px; }
+
+        .close-btn { width: 100%; padding: 12px; margin-top: 15px; cursor: pointer; background: var(--secondary); color: white; border: none; border-radius: 8px; font-weight: bold; }
+
+        @media print {
+            .controls, .close-btn, .modal, .join-btn { display: none !important; }
+            .page-container { width: 100%; box-shadow: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-box">
+        <img src="https://suryajani28-cejdx.wordpress.com/wp-content/uploads/2026/02/1000327204.png" alt="Alpha Classes">
+        <h1>ALPHA CLASSES</h1>
+    </div>
+    <a href="https://suryajani28-cejdx.wordpress.com/courses/" target="_blank" class="join-btn">JOIN ALPHA CLASSES NOW</a>
+</header>
+
+<div class="main-title">
+    <h2>Modern Periodic Table of Elements</h2>
+    <p>आधुनिक आवर्त सारणी (Science & Research Portal)</p>
+</div>
+
+<div class="controls">
+    <select id="lang-select" onchange="updateLanguage()">
+        <option value="en">English</option>
+        <option value="hi" selected>हिन्दी</option>
+    </select>
+    <button class="btn-trick" onclick="document.getElementById('trick-modal').style.display='block'">💡 याद करने की ट्रिक (Full List)</button>
+    <button class="btn-print" onclick="window.print()">🖨️ Print Landscape</button>
+</div>
+
+<div class="page-container">
+    <div class="periodic-table" id="table"></div>
+</div>
+
+<div id="modal" class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px;">
+        <h2 id="m-name" style="margin:0; color:var(--secondary);"></h2>
+        <div id="m-symbol-box" style="font-size: 24px; font-weight: 900; background: #eee; padding: 5px 15px; border-radius: 5px;"></div>
+    </div>
+    <div class="modal-grid" id="m-data"></div>
+    <div id="m-config-box" style="background:#fff3f3; padding:10px; margin-top:10px; border-radius:5px; border-left:5px solid var(--secondary); font-family:monospace; font-weight:bold;">
+        <b>Configuration:</b> <span id="m-config"></span>
+    </div>
+    <button class="close-btn" onclick="document.getElementById('modal').style.display='none'">बंद करें (CLOSE)</button>
+</div>
+
+<div id="trick-modal" class="modal">
+    <h2 style="color:var(--primary); text-align:center; border-bottom:3px solid var(--primary); padding-bottom:10px;">Mnemonics (याद करने के आसान तरीके)</h2>
+    <div class="trick-section">
+        <div class="trick-card"><b>Group 1 (क्षार धातु):</b> हलीना की रब से फरियाद <br><small>(H, Li, Na, K, Rb, Cs, Fr)</small></div>
+        <div class="trick-card"><b>Group 2 (क्षारीय मृदा):</b> बेटा मांगे कन्या सुंदर बाप राजी <br><small>(Be, Mg, Ca, Sr, Ba, Ra)</small></div>
+        <div class="trick-card"><b>Group 13 (Boron Family):</b> बैंगन आलू गाजर इन थैला <br><small>(B, Al, Ga, In, Tl)</small></div>
+        <div class="trick-card"><b>Group 14 (Carbon Family):</b> कहे शिव जी सुनें पार्वती <br><small>(C, Si, Ge, Sn, Pb)</small></div>
+        <div class="trick-card"><b>Group 15 (Nitrogen Family):</b> नाना पाटेकर ऐश्वर्या सब बिंदास <br><small>(N, P, As, Sb, Bi)</small></div>
+        <div class="trick-card"><b>Group 16 (Oxygen Family):</b> ओल्ड स्टाइल से टी पो <br><small>(O, S, Se, Te, Po)</small></div>
+        <div class="trick-card"><b>Group 17 (Halogens):</b> फिर कल बाहर आई आंटी <br><small>(F, Cl, Br, I, At)</small></div>
+        <div class="trick-card"><b>Group 18 (Noble Gases):</b> हे नीना और करीना जीते रहो <br><small>(He, Ne, Ar, Kr, Xe, Rn)</small></div>
+        <div class="trick-card"><b>3d Series (Sc to Zn):</b> साइंस टीचर विनीता कृपलानी मन फे को नी क्यूं जान <br><small>(Sc, Ti, V, Cr, Mn, Fe, Co, Ni, Cu, Zn)</small></div>
+        <div class="trick-card"><b>4d Series:</b> यारी जरा निभाना मौत तक, रुकावट राह में पड़े आग में कूदना <br><small>(Y, Zr, Nb, Mo, Tc, Ru, Rh, Pd, Ag, Cd)</small></div>
+    </div>
+    <button class="close-btn" onclick="document.getElementById('trick-modal').style.display='none'">OK, GOT IT</button>
+</div>
+
+<script>
+    let currentLang = 'hi';
+    let allElements = [];
+
+    const labels = {
+        hi: { num: "परमाणु संख्या", mass: "द्रव्यमान", en: "Electronegativity", mp: "Melting Pt", dens: "Density", vol: "Molar Vol", ie: "1st Ionization", cov: "Covalent Rad", met: "Metallic Rad", abd: "Abundance", phase: "Phase", block: "Block" },
+        en: { num: "Atomic Number", mass: "Atomic Mass", en: "Electronegativity", mp: "Melting Pt", dens: "Density", vol: "Molar Vol", ie: "Ionization", cov: "Covalent Rad", met: "Metallic Rad", abd: "Abundance", phase: "Phase", block: "Block" }
+    };
+
+    async function initTable() {
+        const response = await fetch('https://raw.githubusercontent.com/Bowserinator/Periodic-Table-JSON/master/PeriodicTableJSON.json');
+        const data = await response.json();
+        allElements = data.elements;
+        renderTable();
+    }
+
+    function renderTable() {
+        const table = document.getElementById('table');
+        table.innerHTML = '';
+        allElements.forEach(el => {
+            const item = document.createElement('div');
+            item.className = 'element';
+            const cat = el.category.toLowerCase();
+            if(cat.includes('alkali')) item.style.backgroundColor = 'var(--alkali)';
+            else if(cat.includes('alkaline')) item.style.backgroundColor = 'var(--alkaline)';
+            else if(cat.includes('transition')) item.style.backgroundColor = 'var(--transition)';
+            else if(cat.includes('noble')) item.style.backgroundColor = 'var(--noble)';
+            else if(cat.includes('metalloid')) item.style.backgroundColor = 'var(--metalloid)';
+            else if(cat.includes('lanthanide')) item.style.backgroundColor = 'var(--lanthanide)';
+            else if(cat.includes('actinide')) item.style.backgroundColor = 'var(--actinide)';
+            else item.style.backgroundColor = 'var(--nonmetal)';
+
+            item.style.gridColumn = el.xpos;
+            item.style.gridRow = (el.ypos > 7) ? el.ypos + 1 : el.ypos;
+            item.innerHTML = `<div class="num">${el.number}</div><div class="sym">${el.symbol}</div><div class="name">${currentLang === 'hi' ? (el.name === "Hydrogen" ? "हाइड्रोजन" : el.name) : el.name}</div>`;
+            item.onclick = () => showDetails(el);
+            table.appendChild(item);
+        });
+    }
+
+    function showDetails(el) {
+        const l = labels[currentLang];
+        document.getElementById('m-name').innerText = el.name;
+        document.getElementById('m-symbol-box').innerText = el.symbol;
+        document.getElementById('m-config').innerText = el.electron_configuration_semantic;
+        document.getElementById('m-data').innerHTML = `
+            <div><b>${l.num}:</b> ${el.number}</div><div><b>${l.mass}:</b> ${el.atomic_mass.toFixed(2)}</div>
+            <div><b>${l.en}:</b> ${el.electronegativity_pauling || 'N/A'}</div><div><b>${l.mp}:</b> ${el.melt || 'N/A'} K</div>
+            <div><b>${l.dens}:</b> ${el.density || 'N/A'}</div><div><b>${l.ie}:</b> ${el.ionization_energies[0] || 'N/A'}</div>
+            <div><b>${l.cov}:</b> ${el.covalent_radius || 'N/A'} pm</div><div><b>${l.abd}:</b> ${el.abundance || 'Trace'}</div>
+            <div><b>${l.block}:</b> ${el.block.toUpperCase()}</div><div><b>${l.phase}:</b> ${el.phase}</div>
+        `;
+        document.getElementById('modal').style.display = 'block';
+    }
+
+    function updateLanguage() { currentLang = document.getElementById('lang-select').value; renderTable(); }
+
+    initTable();
+</script>
+
+</body>
+</html>
+
